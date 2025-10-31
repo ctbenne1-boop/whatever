@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-g">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storytelling as Craft - Unit Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .nav-button.active {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+        .day-button.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            font-weight: 600;
+        }
+    </style>
+    <!-- Chosen Palette: Scholarly Neutral -->
+    <!-- Application Structure Plan: The application is structured as an interactive dashboard with three main tabs: "Overview," "Lesson Plan," and "Resources." This structure was chosen to serve the primary user (a teacher) by separating the high-level summary (Overview) from the interactive daily details (Lesson Plan) and the quick-access utilities (Resources). This is more user-friendly than a single table, allowing the user to drill down into content on demand. The "Lesson Plan" tab features a master-detail interface (Day Selector -> Day Details) to make the dense daily plans easily consumable one at a time. -->
+    <!-- Visualization & Content Choices:
+        1. Unit Structure (Overview): Info -> 10-day unit breakdown. Goal -> Inform (summary). Viz -> Doughnut Chart (Chart.js/Canvas) showing "Analog" (5 days), "Media" (3 days), "UCT" (2 days). Interaction -> Visual summary. Justification -> Translates the qualitative unit structure (Week 1 vs Week 2) into a clear visual, fulfilling the chart requirement meaningfully.
+        2. Daily Lesson Plan (Lesson Plan Tab): Info -> Full table of 10-day plans. Goal -> Organize & Inform (drill-down). Viz/Presentation -> Master-Detail UI (HTML/Tailwind/JS). Master is a list of Day 1-10 buttons. Detail is a content panel. Interaction -> Clicking a day button (JS `click` event) uses a JS data object to dynamically populate the detail panel with that day's specific "Minds On," "Hands On," and "Reflect On" content. Justification -> This is the core interactive element, transforming the static, hard-to-read table into a manageable, on-demand interactive experience.
+        3. Resources (Resources Tab): Info -> All external links. Goal -> Inform (reference). Viz -> Structured HTML list. Interaction -> Standard links. Justification -> Provides a simple "quick reference" utility for the teacher.
+        CONFIRMED: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="h-full bg-stone-50 font-sans text-stone-800 antialiased">
+    <div class="flex flex-col min-h-screen">
+        
+        <header class="bg-slate-800 text-white shadow-md sticky top-0 z-10">
+            <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex-shrink-0">
+                        <span class="text-2xl font-bold">Storytelling as Craft</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button data-tab="overview" class="nav-button active px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-700">Overview</button>
+                        <button data-tab="plan" class="nav-button px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-700">Lesson Plan</button>
+                        <button data-tab="resources" class="nav-button px-3 py-2 rounded-md text-sm font-medium hover:bg-slate-700">Resources</button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+            
+            <section id="overview-content" class="tab-content active">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Unit Overview</h1>
+                    <p class="text-lg text-slate-600">This section provides a high-level look at the unit's philosophy, structure, and culminating task. Use the chart to understand the flow and focus of the 10-class unit.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="flex flex-col space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h2 class="text-2xl font-semibold text-blue-700 mb-3">Core Philosophy</h2>
+                            <p class="text-base text-slate-700">The unit centers on storytelling as a craft that is deeper than technology. Students explore how stories are created and conveyed through various forms without relying on specialized equipment—just their minds, voices, smartphones, and collaboration.</p>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h2 class="text-2xl font-semibold text-blue-700 mb-3">Unit Structure</h2>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-slate-800">Week 1: Analog</h3>
+                                    <p class="text-base text-slate-700">Immerses students in story apart from technology. Explores oral traditions, fine art, the psychology of imagination, and spoken-word storytelling.</p>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-slate-800">Week 2: Basic Media</h3>
+                                    <p class="text-base text-slate-700">Introduces basic media techniques (mise-en-scène, Kuleshov effect) to show how foundational storytelling principles translate into visual media.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h2 class="text-2xl font-semibold text-blue-700 mb-3">Unit Culminating Task (UCT)</h2>
+                            <p class="text-base text-slate-700">An open-ended story-retelling project. Student groups apply their learning by retelling a story of their choice in a simple media format (video, audio, or live telling), with an emphasis on creativity and narrative technique over technical polish.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-2xl font-semibold text-blue-700 mb-4 text-center">Unit at a Glance (10 Days)</h2>
+                        <p class="text-center text-slate-600 mb-4">This chart visualizes the breakdown of the unit's focus, allocating the 10 planned days into three core components.</p>
+                        <div class="chart-container">
+                            <canvas id="unitBreakdownChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="plan-content" class="tab-content">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Interactive Lesson Plan</h1>
+                    <p class="text-lg text-slate-600">This section provides the day-by-day lesson plan. Select a day from the left to view its detailed activities, including the "Minds On" warm-up, "Hands On" activity, and "Reflect On" consolidation.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="md:col-span-1 flex flex-col space-y-2">
+                        <button data-day="1" class="day-button active w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 1: Why Story?</button>
+                        <button data-day="2" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 2: Oral Tradition</button>
+                        <button data-day="3" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 3: Visual Storytelling</button>
+                        <button data-day="4" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 4: Imagination</button>
+                        <button data-day="5" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 5: Modern Media & Structure</button>
+                        <button data-day="6" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 6: Story to Screen</button>
+                        <button data-day="7" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 7: Collaborative Story Lab</button>
+                        <button data-day="8" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Day 8: Storytelling Showcase</button>
+                        <button data-day="9-10" class="day-button w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-slate-100 border border-slate-200">Days 9-10: UCT & Wrap-up</button>
+                    </div>
+
+                    <div id="day-detail" class="md:col-span-3 bg-white p-6 rounded-lg shadow-md min-h-[400px]">
+                    </div>
+                </div>
+            </section>
+
+            <section id="resources-content" class="tab-content">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-slate-900 mb-2">Unit Resources</h1>
+                    <p class="text-lg text-slate-600">This section provides a quick-access list of all external resources, articles, and videos mentioned in the unit plan, organized by day.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-md divide-y divide-slate-200">
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 1: Why Story?</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.youtube.com/watch?v=u-e-KMEA-p4" target="_blank" class="text-blue-600 hover:underline">Mike Birbiglia: "Sleepwalking" (4-min clip)</a></li>
+                            <li><a href="https://www.gq.com/story/the-gqa-mike-birbiglia-on-why-his-jokes-make-people-cry" target="_blank" class="text-blue-600 hover:underline">GQ Article on Birbiglia</a></li>
+                        </ul>
+                    </div>
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 2: Oral Tradition</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.youtube.com/watch?v=P4q8s-N648s" target="_blank" class="text-blue-600 hover:underline">Anishinaabe Story of the Sturgeon (Isaac Murdoch)</a></li>
+                            <li><a href="https://www.afn.ca/policy-sectors/oral-tradition/" target="_blank" class="text-blue-600 hover:underline">Assembly of First Nations - Oral Traditions</a></li>
+                        </ul>
+                    </div>
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 3: Visual Storytelling</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.norvalmorrisseau.com/storyteller-the-artist-and-his-grandfather/" target="_blank" class="text-blue-600 hover:underline">Norval Morrisseau: "The Storyteller"</a></li>
+                            <li><a href="https://www.lucasmuseum.org/narrative-art" target="_blank" class="text-blue-600 hover:underline">Lucas Museum of Narrative Art (Gallery Walk)</a></li>
+                            <li><a href="https://www.backstage.com/magazine/article/mise-en-scene-definition-examples-75967/" target="_blank" class="text-blue-600 hover:underline">Mise-en-Scène Definition (Backstage Article)</a></li>
+                        </ul>
+                    </div>
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 4: Imagination</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://behavioralscientist.org/daydreaming-might-make-you-more-creative-but-it-depends-on-what-you-daydream-about" target="_blank" class="text-blue-600 hover:underline">Behavioral Scientist: Daydreaming & Creativity</a></li>
+                            <li><a href="https://medium.com/illumination/the-surprising-link-between-day-dreaming-and-exceptional-storytelling-7e11f78beeab" target="_blank" class="text-blue-600 hover:underline">Medium: Day-Dreaming & Storytelling</a></li>
+                        </ul>
+                    </div>
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 5: Modern Media & Structure</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.youtube.com/watch?v=3-E4p2xFgW8" target="_blank" class="text-blue-600 hover:underline">Mike Birbiglia: "My Girlfriend's Boyfriend" (The Moth)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=wHnQf6Lg-R0" target="_blank" class="text-blue-600 hover:underline">Stuart McLean: "The Turkey" (Vinyl Cafe)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=A22y0nYL-1A" target="_blank" class="text-blue-600 hover:underline">Ivan Coyote: "To All the Givers" (TED Talk)</a></li>
+                        </ul>
+                    </div>
+                    <div class="py-4">
+                        <h2 class="text-xl font-semibold text-blue-700 mb-2">Day 6: Story to Screen</h2>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><a href="https://www.youtube.com/watch?v=m-hTqHw-L6M" target="_blank" class="text-blue-600 hover:underline">Hitchcock Explains the Kuleshov Effect (NEW LINK)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=F-eDc9s-I-k" target="_blank" class="text-blue-600 hover:underline">Video Essay on Kuleshov Effect (NEW LINK)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-slate-800 text-slate-300 mt-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-sm">
+                Interactive Unit Plan | Storytelling as Craft (TGJ3M)
+            </div>
+        </footer>
+    </div>
+
+Note
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const lessonData = {
+                '1': {
+                    title: 'Why Story?',
+                    mindsOn: 'What makes a story memorable?',
+                    handsOn: 'Mini-lecture on core elements. Brainstorm "What is needed to tell a story?". Group discussion on a favorite story.',
+                    reflectOn: 'Is story or delivery more important?',
+                    resources: [
+                        { url: 'https://www.youtube.com/watch?v=u-e-KMEA-p4', text: 'Mike Birbiglia: "Sleepwalking" (4-min clip)' },
+                        { url: 'https://www.gq.com/story/the-gqa-mike-birbiglia-on-why-his-jokes-make-people-cry', text: 'GQ Article on Birbiglia' }
+                    ]
+                },
+                '2': {
+                    title: 'Oral Tradition',
+                    mindsOn: 'How was history passed down before film/books?',
+                    handsOn: 'Case study on Anishinaabe oral storytelling. Active listening to a recorded or read story. Group activity: identify the message in short fables/legends.',
+                    reflectOn: 'How did listening to an oral story differ from watching a movie?',
+                    resources: [
+                        { url: 'https://www.youtube.com/watch?v=P4q8s-N648s', text: 'Anishinaabe Story of the Sturgeon (Isaac Murdoch)' },
+                        { url: 'https://www.afn.ca/policy-sectors/oral-tradition/', text: 'Assembly of First Nations - Oral Traditions' }
+                    ]
+                },
+                '3': {
+                    title: 'Visual Storytelling',
+                    mindsOn: '"Read" a narrative painting (e.g., Norval Morrisseau\'s "The Storyteller").',
+                    handsOn: 'Gallery Walk with diverse narrative art. Intro to "Show, Don\'t Tell" and <strong>Mise-en-Scène</strong> (defined as "what you see... and how it\'s arranged").',
+                    reflectOn: 'Analyze one image from the gallery and the techniques used.',
+                    resources: [
+                        { url: 'https://www.norvalmorrisseau.com/storyteller-the-artist-and-his-grandfather/', text: 'Norval Morrisseau: "The Storyteller"' },
+                        { url: 'https://www.lucasmuseum.org/narrative-art', text: 'Lucas Museum of Narrative Art (Gallery Walk)' },
+                        { url: 'https://www.backstage.com/magazine/article/mise-en-scene-definition-examples-75967/', text: 'Mise-en-Scène Definition (Backstage Article)' }
+                    ]
+                },
+                '4': {
+                    title: 'Imagination',
+                    mindsOn: 'Discussing make-believe and daydreaming.',
+                    handsOn: 'Psychology of imagination (link to creativity). Guided daydream activity followed by creative free-writing. Pair-share of story ideas.',
+                    reflectOn: '"What did you learn about your own creativity today?"',
+                    resources: [
+                        { url: 'https://behavioralscientist.org/daydreaming-might-make-you-more-creative-but-it-depends-on-what-you-daydream-about', text: 'Behavioral Scientist: Daydreaming & Creativity' },
+                        { url: 'https://medium.com/illumination/the-surprising-link-between-day-dreaming-and-exceptional-storytelling-7e11f78beeab', text: 'Medium: Day-Dreaming & Storytelling' }
+                    ]
+                },
+                '5': {
+                    title: 'Modern Media & Structure',
+                    mindsOn: 'Analyze a storytelling comedian\'s quote.',
+                    handsOn: 'Watch comedic storyteller (Birbiglia, Stuart McLean, Ivan Coyote). Define <strong>Narrative Structures</strong> (Linear, Non-Linear, Montage). Activity: Identify structures from outlines. UCT team formation & brainstorming.',
+                    reflectOn: 'Teams share their story ideas.',
+                    resources: [
+                        { url: 'https://www.youtube.com/watch?v=3-E4p2xFgW8', text: 'Mike Birbiglia: "My Girlfriend\'s Boyfriend" (The Moth)' },
+                        { url: 'https://www.youtube.com/watch?v=wHnQf6Lg-R0', text: 'Stuart McLean: "The Turkey" (Vinyl Cafe)' },
+                        { url: 'https://www.youtube.com/watch?v=A22y0nYL-1A', text: 'Ivan Coyote: "To All the Givers" (TED Talk)' }
+                    ]
+                },
+                '6': {
+                    title: 'Story to Screen',
+                    mindsOn: 'Warm-up: Identify narrative structures from short clips/descriptions.',
+                    handsOn: 'Deeper dive: Mise-en-Scène and Sequencing/Continuity Editing. Activity: The <strong>Kuleshov Effect</strong>. Groups film a neutral face + a second shot (e.g., food, sad object) to see how meaning changes.',
+                    reflectOn: '"How might you use one of these techniques...?"',
+                    resources: [
+                        { url: 'https://www.youtube.com/watch?v=m-hTqHw-L6M', text: 'Hitchcock Explains the Kuleshov Effect (NEW LINK)' },
+                        { url: 'https://www.youtube.com/watch?v=F-eDc9s-I-k', text: 'Video Essay on Kuleshov Effect (NEW LINK)' }
+                    ]
+                },
+                '7': {
+                    title: 'Collaborative Story Lab',
+                    mindsOn: 'Quote on teamwork. Review collaboration expectations (A4.1, B2.3).',
+                    handsOn: '<strong>UCT Work Period</strong>. Teams finalize their Story Plan, assign roles, and begin production (filming, writing, rehearsing). Teacher acts as facilitator.',
+                    reflectOn: 'Groups share one success and one challenge from the work period.',
+                    resources: []
+                },
+                '8': {
+                    title: 'Storytelling Showcase',
+                    mindsOn: 'Set a supportive "mini film festival" tone.',
+                    handsOn: '<strong>UCT Presentations</strong>. Each group shares their project (video, live telling, audio, etc.). Brief Q&A and one positive peer comment after each.',
+                    reflectOn: 'Final unit discussion. Written self-assessment on the project and teamwork.',
+                    resources: []
+                },
+                '9-10': {
+                    title: 'UCT Work & Wrap-up',
+                    mindsOn: 'Review project goals and peer feedback.',
+                    handsOn: 'These two days are flexible. Options include: <ul class="list-disc list-inside mt-2"><li>More UCT Work Time (moves Showcase to Day 10).</li><li>Presentation Spillover (if Day 8 is too packed).</li><li>Peer Feedback Day (Day 9) before final polish for Day 10 Showcase.</li><li>A "Remix" activity: Teams swap projects and add one new element.</li></ul>',
+                    reflectOn: 'Final unit self-assessment and reflection on the creative process.',
+                    resources: []
+                }
+            };
+            
+            const tabButtons = document.querySelectorAll('.nav-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabName = button.dataset.tab;
+                    
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    tabContents.forEach(content => {
+                        if (content.id === `${tabName}-content`) {
+                            content.classList.add('active');
+                        } else {
+                            content.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            const dayButtons = document.querySelectorAll('.day-button');
+            const detailPanel = document.getElementById('day-detail');
+            
+            function updateDayDetails(day) {
+                const data = lessonData[day];
+                if (!data) return;
+
+                let resourceHtml = '';
+                if (data.resources && data.resources.length > 0) {
+                    resourceHtml = data.resources.map(res => 
+                        `<li class="ml-4"><a href="${res.url}" target="_blank" class="text-blue-600 hover:underline">${res.text}</a></li>`
+                    ).join('');
+                } else {
+                    resourceHtml = '<li class="ml-4 text-slate-500">No specific resources for this day.</li>';
+                }
+
+                const html = `
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Day ${day}: ${data.title}</h2>
+                    <div class="space-y-6">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h3 class="text-xl font-semibold text-slate-800">Minds On</h3>
+                            <p class="text-base text-slate-700 mt-1">${data.mindsOn}</p>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h3 class="text-xl font-semibold text-slate-800">Hands On</h3>
+                            <p class="text-base text-slate-700 mt-1">${data.handsOn}</p>
+                        </div>
+                        <div class="border-l-4 border-amber-500 pl-4">
+                            <h3 class="text-xl font-semibold text-slate-800">Reflect On</h3>
+                            <p class="text-base text-slate-700 mt-1">${data.reflectOn}</p>
+                        </div>
+                        
+                        <hr class="my-6">
+
+                        <div>
+                            <h3 class="text-xl font-semibold text-slate-800 mb-3">Resources</h3>
+                            <ul class="list-disc list-outside space-y-1 pl-5">
+                                ${resourceHtml}
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-semibold text-slate-800 mb-3">My Notes</h3>
+                            <textarea class="w-full h-40 p-3 border border-slate-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Add your personal notes, reminders, or modifications for this day..."></textarea>
+                        </div>
+                    </div>
+                `;
+                detailPanel.innerHTML = html;
+                
+                dayButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`.day-button[data-day="${day}"]`).classList.add('active');
+            }
+
+            dayButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    updateDayDetails(e.target.dataset.day);
+                });
+            });
+            
+            updateDayDetails('1');
+            
+            const ctx = document.getElementById('unitBreakdownChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Week 1: Analog Focus', 'Week 2: Media Focus', 'UCT & Showcase'],
+                    datasets: [{
+                        label: 'Days',
+                        data: [5, 3, 2],
+                        backgroundColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(22, 163, 74)',
+                            'rgb(234, 179, 8)'
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += `${context.parsed} days`;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
